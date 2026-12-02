@@ -1,10 +1,10 @@
 import { Page, Locator } from "@playwright/test";
-import testData from "../testdata/testdata.json";
 
 export class CheckoutPage {
+
   page: Page;
-  countryDropdown: Locator;
-  stateDropdown: Locator;
+  countrySelect: Locator;
+  stateSelect: Locator;
   firstNameInput: Locator;
   lastNameInput: Locator;
   addressInput: Locator;
@@ -18,13 +18,13 @@ export class CheckoutPage {
   contactLastNameInput: Locator;
   passwordInput: Locator;
   retypePasswordInput: Locator;
-  continueToShippingButtons: Locator;
-  continueToPaymentButton: Locator;
+  continueToShippingButton: Locator;
+  shippingOptions: Locator;
 
   constructor(page: Page) {
     this.page = page;
-    this.countryDropdown = page.locator("#ec_cart_billing_country");
-    this.stateDropdown = page.locator(`#ec_cart_billing_state_${testData.billing.countryCode}`);
+    this.countrySelect = page.locator("#ec_cart_billing_country");
+    this.stateSelect = page.locator("select[id^='ec_cart_billing_state']:visible");
     this.firstNameInput = page.getByRole("textbox", { name: "First Name*" });
     this.lastNameInput = page.getByRole("textbox", { name: "Last Name*" });
     this.addressInput = page.getByRole("textbox", { name: "Address*" });
@@ -38,22 +38,22 @@ export class CheckoutPage {
     this.contactLastNameInput = page.locator("#ec_contact_last_name");
     this.passwordInput = page.getByRole("textbox", { name: "Password*", exact: true });
     this.retypePasswordInput = page.getByRole("textbox", { name: "Retype Password*" });
-    this.continueToShippingButtons = page.getByRole("button", { name: "CONTINUE TO SHIPPING" });
-    this.continueToPaymentButton = page.getByRole("button", { name: "CONTINUE TO PAYMENT" });
+    this.continueToShippingButton = page.getByRole("button", { name: "CONTINUE TO SHIPPING" });
+    this.shippingOptions = page.getByRole("radio");
   }
 
   /**
-   * Fills the billing address section.
-   * @param billing - billing data from the json file
-   * @param email - unique email used for the order
-   **/
-  async fillBillingDetails(billing: typeof testData.billing, email: string) {
-    await this.countryDropdown.selectOption(billing.countryCode);
+   * Fills the billing details on the checkout details page.
+   * @param billing billing data from the json file
+   * @param email email to be used for this run
+   */
+  async fillBillingDetails(billing: Record<string, string>, email: string) {
+    await this.countrySelect.selectOption({ label: billing.country });
     await this.firstNameInput.fill(billing.firstName);
     await this.lastNameInput.fill(billing.lastName);
     await this.addressInput.fill(billing.address);
     await this.cityInput.fill(billing.city);
-    await this.stateDropdown.selectOption(billing.stateCode);
+    await this.stateSelect.selectOption({ label: billing.state });
     await this.zipCodeInput.fill(billing.zipCode);
     await this.phoneInput.fill(billing.phone);
     await this.emailInput.fill(email);
@@ -62,30 +62,29 @@ export class CheckoutPage {
 
   /**
    * Ticks Create Account and fills the account details.
-   * @param account - account data from the json file
-   **/
-  async createAccount(account: typeof testData.account) {
+   * @param billing billing data from the json file
+   * @param password password from the json file
+   */
+  async createAccount(billing: Record<string, string>, password: string) {
     await this.createAccountCheckbox.check();
-    await this.contactFirstNameInput.fill(account.firstName);
-    await this.contactLastNameInput.fill(account.lastName);
-    await this.passwordInput.fill(account.password);
-    await this.retypePasswordInput.fill(account.password);
+    await this.contactFirstNameInput.fill(billing.firstName);
+    await this.contactLastNameInput.fill(billing.lastName);
+    await this.passwordInput.fill(password);
+    await this.retypePasswordInput.fill(password);
   }
 
   /**
-   * Clicks Continue to Shipping. If the page stays on billing,
-   * the second continue button is clicked as well.
-   **/
-  async continueToShipping() {
-    await this.continueToShippingButtons.first().click();
-
-    const isShippingStepShown = await this.continueToPaymentButton
-      .waitFor({ state: "visible", timeout: 5000 })
-      .then(() => true)
-      .catch(() => false);
-
-    if (!isShippingStepShown) {
-      await this.continueToShippingButtons.nth(1).click();
+   * Clicks Continue to Shipping and waits for the shipping options.
+   * If the shipping options are not shown after the first click, the next visible
+   * Continue to Shipping button is clicked, as the recorded flow also did.
+   */
+  async clickContinueToShipping() {
+    await this.continueToShippingButton.first().click();
+    try {
+      await this.shippingOptions.first().waitFor({ state: "visible", timeout: 8000 });
+    } catch {
+      await this.continueToShippingButton.locator("visible=true").last().click();
     }
   }
+
 }

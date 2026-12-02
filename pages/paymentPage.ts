@@ -1,45 +1,52 @@
 import { Page, Locator } from "@playwright/test";
-import testData from "../testdata/testdata.json";
 
 export class PaymentPage {
+
   page: Page;
-  reviewCartText: Locator;
   submitOrderButton: Locator;
-  messageHeading: Locator;
-  storefrontText: Locator;
-  exploreText: Locator;
 
   constructor(page: Page) {
     this.page = page;
-    this.reviewCartText = page.getByText("REVIEW YOUR CART");
-    this.submitOrderButton = page.getByRole("button", { name: "SUBMIT ORDER" });
-    this.messageHeading = page.getByRole("heading", { name: testData.orderMessages.heading });
-    this.storefrontText = page.getByText(testData.orderMessages.storefront);
-    this.exploreText = page.getByText(testData.orderMessages.explore);
+    this.submitOrderButton = page.getByRole("button", { name: "SUBMIT ORDER" }).first();
   }
 
   /**
-   * Returns the payment method option.
-   * @param methodName - payment method text
-   * @returns payment method locator
-   **/
-  paymentMethod(methodName: string): Locator {
-    return this.page.getByText(methodName).first();
+   * Returns the visible payment method text.
+   * @param methodName payment method name
+   */
+  getPaymentMethod(methodName: string): Locator {
+    return this.page.getByText(methodName).locator("visible=true").first();
   }
 
   /**
-   * Returns a product shown in the order review.
-   * @param productName - name of the product
-   * @returns review product locator
-   **/
-  reviewProduct(productName: string): Locator {
-    return this.page.getByText(productName).first();
+   * Returns a visible section heading of the review such as REVIEW YOUR CART.
+   * @param heading heading text
+   */
+  getReviewHeading(heading: string): Locator {
+    return this.page.getByText(heading, { exact: true }).locator("visible=true").first();
+  }
+
+  /**
+   * Returns the visible product text shown in the review.
+   * @param productName name of the product
+   */
+  getReviewProduct(productName: string): Locator {
+    return this.page.getByText(productName).locator("visible=true").first();
+  }
+
+  /**
+   * Returns the visible grand total line shown in the review.
+   * @param label grand total label text
+   */
+  getGrandTotal(label: string): Locator {
+    return this.page.getByText(label).locator("visible=true").first();
   }
 
   /**
    * Clicks Submit Order.
-   **/
-  async submitOrder() {
+   */
+  async clickSubmitOrder() {
     await this.submitOrderButton.click();
   }
+
 }

@@ -1,44 +1,48 @@
 import { Page, Locator } from "@playwright/test";
-import testData from "../testdata/testdata.json";
 
 export class HomePage {
+
   page: Page;
-  brandName: Locator;
+  closePopupButton: Locator;
   findBugsLink: Locator;
-  closeTipButton: Locator;
 
   constructor(page: Page) {
     this.page = page;
-    this.brandName = page.getByText(testData.home.brandName).first();
-    this.findBugsLink = page.getByRole("link", { name: testData.home.findBugsLink });
-    this.closeTipButton = page.getByRole("button", { name: "×" });
+    this.closePopupButton = page.getByRole("button", { name: "×" });
+    this.findBugsLink = page.getByRole("link", { name: "Find Bugs" });
   }
 
   /**
-   * Opens the application using the base url from the env file.
-   **/
+   * Opens the application using the url from the env file.
+   */
   async openApplication() {
     await this.page.goto(process.env.BASE_URL as string);
   }
 
   /**
-   * Closes the tour tip popup only when it is shown.
-   **/
-  async closeTourTip() {
-    const isTipShown = await this.closeTipButton
-      .waitFor({ state: "visible", timeout: 5000 })
-      .then(() => true)
-      .catch(() => false);
-
-    if (isTipShown) {
-      await this.closeTipButton.click();
+   * Closes the welcome popup if it is displayed.
+   */
+  async closeWelcomePopup() {
+    try {
+      await this.closePopupButton.click({ timeout: 5000 });
+    } catch {
+      // popup not displayed, nothing to close
     }
   }
 
   /**
-   * Clicks the Find Bugs link on the navigation bar.
-   **/
+   * Returns the brand text shown in the navigation bar.
+   * @param brand brand text to look for
+   */
+  getBrand(brand: string): Locator {
+    return this.page.getByText(brand).first();
+  }
+
+  /**
+   * Clicks Find Bugs on the navigation bar.
+   */
   async clickFindBugs() {
     await this.findBugsLink.click();
   }
+
 }

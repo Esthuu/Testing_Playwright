@@ -1,38 +1,53 @@
 import { Page, Locator } from "@playwright/test";
 
 export class CartPage {
+
   page: Page;
   continueShoppingLink: Locator;
   checkoutLink: Locator;
-  cartTotalsText: Locator;
 
   constructor(page: Page) {
     this.page = page;
     this.continueShoppingLink = page.getByRole("link", { name: "Continue Shopping" });
     this.checkoutLink = page.getByRole("link", { name: "Checkout" });
-    this.cartTotalsText = page.getByText("Cart Totals");
   }
 
   /**
-   * Returns a product shown in the cart.
-   * @param productName - name of the product
-   * @returns cart product locator
-   **/
-  cartProduct(productName: string): Locator {
-    return this.page.getByText(productName).first();
+   * Returns the visible product text shown in the cart.
+   * @param productName name of the product
+   */
+  getCartProduct(productName: string): Locator {
+    return this.page.getByText(productName).locator("visible=true").first();
   }
 
   /**
-   * Clicks Continue Shopping to go back to the home page.
-   **/
+   * Returns a visible label from the cart totals section.
+   * @param label label text such as Cart Totals or Cart Subtotal
+   */
+  getTotalsLabel(label: string): Locator {
+    return this.page.getByText(label, { exact: true }).locator("visible=true").first();
+  }
+
+  /**
+   * Returns the visible grand total line which has the amount.
+   * @param label grand total label text
+   */
+  getGrandTotal(label: string): Locator {
+    return this.page.getByText(label).locator("visible=true").first();
+  }
+
+  /**
+   * Clicks Continue Shopping.
+   */
   async clickContinueShopping() {
     await this.continueShoppingLink.click();
   }
 
   /**
-   * Clicks the Checkout link.
-   **/
+   * Clicks Checkout.
+   */
   async clickCheckout() {
     await this.checkoutLink.click();
   }
+
 }
