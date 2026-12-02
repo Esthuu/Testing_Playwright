@@ -1,0 +1,51 @@
+{
+  "labels": {
+    "cartSubtotal": "Cart Subtotal",
+    "shipping": "Shipping",
+    "grandTotal": "Grand Total"
+  },
+  "home": {
+    "brandName": "AcademyBugs.com",
+    "findBugsLink": "Find Bugs"
+  },
+  "products": {
+    "first": {
+      "name": "DNK Yellow Shoes",
+      "id": "4481370",
+      "quantity": 1
+    },
+    "second": {
+      "name": "Flamingo Tshirt",
+      "id": "4881370",
+      "quantity": 1
+    }
+  },
+  "billing": {
+    "countryCode": "IN",
+    "firstName": "Abc",
+    "lastName": "DFE",
+    "address": "XY Street",
+    "city": "Kochi",
+    "stateCode": "KER",
+    "zipCode": "682001",
+    "phone": "9876543210",
+    "emailPrefix": "abc.dfe",
+    "emailDomain": "testmail.com"
+  },
+  "account": {
+    "firstName": "Abc",
+    "lastName": "DFE",
+    "password": "Test@1234"
+  },
+  "shippingMethod": {
+    "name": "Standard 7-10 Days"
+  },
+  "payment": {
+    "method": "Pay by Direct Deposit"
+  },
+  "orderMessages": {
+    "heading": "Testing site",
+    "storefront": "This storefront is for",
+    "explore": "Keep exploring"
+  }
+}
