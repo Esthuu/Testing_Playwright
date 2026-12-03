@@ -23,11 +23,7 @@ export class ProductListingPage {
    */
   async openProduct(productName: string) {
     await this.productCards
-      .filter({ hasText: productName })
-      .first()
-      .locator("a")
-      .first()
-      .click();
+      .filter({ hasText: productName }).first().locator("a").first().click();
   }
 
 }
